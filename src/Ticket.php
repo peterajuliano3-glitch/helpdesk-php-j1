@@ -1,0 +1,105 @@
+<?php
+
+class Ticket
+{
+    private int $id;
+    private string $title;
+    private string $description;
+    private string $priority;
+    private string $status;
+
+    public function __construct(
+        int $id,
+        string $title,
+        string $description,
+        string $priority,
+        string $status
+    ) {
+        $this->validateTitle($title);
+        $this->validatePriority($priority);
+        $this->validateStatus($status);
+
+        $this->id = $id;
+        $this->title = $title;
+        $this->description = $description;
+        $this->priority = $priority;
+        $this->status = $status;
+    }
+        public function display(): void
+    {
+        echo "Ticket #{$this->id}\n";
+        echo "Titre : {$this->title}\n";
+        echo "Description : {$this->description}\n";
+        echo "Priorité : {$this->priority}\n";
+        echo "Statut : {$this->status}\n";
+    }
+
+    public function changeTitle(string $newTitle): void
+    {
+        $this->validateTitle($newTitle);
+        $this->title = $newTitle;
+    }
+
+    public function changePriority(string $newPriority): void
+    {
+        $this->validatePriority($newPriority);
+        $this->priority = $newPriority;
+    }
+
+    public function close(): void
+    {
+        $this->changeStatus("ferme");
+    }
+    public function getId(): int
+    {
+        return $this->id;
+    }
+
+    public function getTitle(): string
+    {
+        return $this->title;
+    }
+
+    public function getDescription(): string
+    {
+        return $this->description;
+    }
+
+    public function getPriority(): string
+    {
+        return $this->priority;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+    private function validatePriority(string $priority): void
+    {
+        $allowedPriorities = ["basse", "normale", "haute", "critique"];
+
+        if (!in_array($priority, $allowedPriorities, true)) {
+            throw new InvalidArgumentException("Priorité invalide.");
+        }
+    }
+
+    private function validateStatus(string $status): void
+    {
+        $allowedStatuses = ["ouvert", "en_cours", "ferme"];
+
+        if (!in_array($status, $allowedStatuses, true)) {
+            throw new InvalidArgumentException("Statut invalide.");
+        }
+    }
+    public function changeStatus(string $newStatus): void
+    {
+        $this->validateStatus($newStatus);
+        $this->status = $newStatus;
+    }
+    private function validateTitle(string $title): void
+    {
+        if (trim($title) === "") {
+            throw new InvalidArgumentException("Le titre ne peut pas être vide.");
+        }
+    }
+}
