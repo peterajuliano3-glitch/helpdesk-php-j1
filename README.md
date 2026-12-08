@@ -46,29 +46,6 @@ php index.php
 ├── index.php
 └── README.md
 ```
-
-## Tests
-
-Pour vérifier la syntaxe :
-
-```php -l src/Ticket.php
-php -l src/Utilisateur.php
-php -l tests/test-ticket.php
-php -l index.php
-```
-
-Pour exécuter les tests :
-
-```bash
-php tests/test-ticket.php
-```
-
-Pour lancer le scénario complet :
-
-```bash
-php index.php
-```
-
 ## Difficultés rencontrées
 
 - Compréhension des classes et des objets.
