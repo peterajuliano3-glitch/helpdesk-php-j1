@@ -1,13 +1,21 @@
+
 <?php
 
 require_once __DIR__ . '/src/Ticket.php';
+
+$client = new Client(
+    1,
+    "Juliano Petera",
+    "juliano@example.com"
+);
 
 $ticket1 = new Ticket(
     1,
     "Ordinateur ne démarre plus",
     "L'ordinateur ne démarre pas.",
     "haute",
-    "ouvert"
+    "ouvert",
+    $client
 );
 
 $ticket2 = new Ticket(
@@ -15,7 +23,8 @@ $ticket2 = new Ticket(
     "Problème de connexion Wi-Fi",
     "Impossible de se connecter au réseau Wi-Fi.",
     "normale",
-    "ouvert"
+    "ouvert",
+    $client
 );
 
 $ticket3 = new Ticket(
@@ -23,10 +32,11 @@ $ticket3 = new Ticket(
     "Accès à la messagerie impossible",
     "La messagerie est inaccessible.",
     "critique",
-    "ouvert"
+    "ouvert",
+    $client
 );
 
-echo "ÉTAT INITIAL";
+echo "ÉTAT INITIAL\n";
 
 $ticket1->display();
 echo "\n";
@@ -42,12 +52,12 @@ $ticket2->changeTitle("Connexion Wi-Fi impossible");
 $ticket3->close();
 
 // Affichage final
-echo "ÉTAT FINAL ";
+echo "\nÉTAT FINAL\n";
 
 $ticket1->display();
-echo "";
+echo "\n";
 
 $ticket2->display();
-echo "";
+echo "\n";
 
 $ticket3->display();

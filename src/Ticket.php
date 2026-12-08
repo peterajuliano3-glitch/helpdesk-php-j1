@@ -1,20 +1,29 @@
 <?php
+require_once __DIR__ . '/Client.php';
+require_once __DIR__ . '/Technician.php';
+require_once __DIR__ . '/Comment.php';
+require_once __DIR__ . '/Contract/NotifiableInterface.php';
 
-class Ticket
+class Ticket implements NotifiableInterface
 {
-    
+
     private int $id;
     private string $title;
     private string $description;
     private string $priority;
     private string $status;
 
+    private User $creator;
+    private ?Technician $assignedTechnician = null;
+    private array $comments = [];
+
     public function __construct(
         int $id,
         string $title,
         string $description,
         string $priority,
-        string $status
+        string $status,
+        Client $creator
     ) {
         $this->validateTitle($title);
         $this->validatePriority($priority);
@@ -25,8 +34,10 @@ class Ticket
         $this->description = $description;
         $this->priority = $priority;
         $this->status = $status;
+        $this->creator = $creator;
     }
-        public function display(): void
+
+    public function display(): void
     {
         echo "Ticket #{$this->id}\n";
         echo "Titre : {$this->title}\n";
@@ -103,5 +114,39 @@ class Ticket
             throw new InvalidArgumentException("Le titre ne peut pas être vide.");
         }
     }
-    
+
+
+    public function getCreator(): User
+    {
+        return $this->creator;
+    }
+
+    public function assignTo(Technician $technician): void
+    {
+        $this->assignedTechnician = $technician;
+    }
+
+    public function getAssignedTechnician(): ?Technician
+    {
+        return $this->assignedTechnician;
+    }
+
+    public function unassign(): void
+    {
+        $this->assignedTechnician = null;
+    }
+
+    public function addComment(Comment $comment): void
+    {
+        $this->comments[] = $comment;
+    }
+
+    public function getComments(): array
+    {
+        return $this->comments;
+    }
+    public function getNotificationMessage(): string
+    {
+        return "Ticket #{$this->id} : {$this->title} - Statut : {$this->status}";
+    }
 }
