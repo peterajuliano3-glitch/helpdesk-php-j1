@@ -1,7 +1,6 @@
 # Modélisation du projet Helpdesk
 
 ## 1. Objet Ticket
-
 Le ticket représente une demande ou un incident informatique signalé par un collaborateur.
 
 ### Propriétés

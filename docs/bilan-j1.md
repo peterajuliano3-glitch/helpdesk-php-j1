@@ -1,5 +1,6 @@
 # Bilan TP PHP orienté objet – Jour 1
 
+
 ## 1. Quelle est la différence entre une classe et un objet ?
 
 Une classe est un modèle qui définit les propriétés et les méthodes d'un élément. Un objet est une instance concrète créée à partir de cette classe.

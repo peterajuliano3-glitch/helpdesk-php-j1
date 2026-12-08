@@ -2,6 +2,7 @@
 
 class Ticket
 {
+    
     private int $id;
     private string $title;
     private string $description;
@@ -102,4 +103,5 @@ class Ticket
             throw new InvalidArgumentException("Le titre ne peut pas être vide.");
         }
     }
+    
 }

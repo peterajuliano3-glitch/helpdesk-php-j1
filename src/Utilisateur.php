@@ -2,6 +2,7 @@
 
 class Utilisateur
 {
+    
     private int $id;
     private string $nom;
     private string $prenom;
@@ -31,4 +32,5 @@ class Utilisateur
     {
         $this->email = $email;
     }
+
 }

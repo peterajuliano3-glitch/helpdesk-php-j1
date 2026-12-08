@@ -2,7 +2,6 @@
 
 require_once __DIR__ . '/src/Ticket.php';
 
-// Création des trois tickets
 $ticket1 = new Ticket(
     1,
     "Ordinateur ne démarre plus",
@@ -27,8 +26,7 @@ $ticket3 = new Ticket(
     "ouvert"
 );
 
-// Affichage initial
-echo "========== ÉTAT INITIAL ==========\n\n";
+echo "ÉTAT INITIAL";
 
 $ticket1->display();
 echo "\n";
@@ -44,12 +42,12 @@ $ticket2->changeTitle("Connexion Wi-Fi impossible");
 $ticket3->close();
 
 // Affichage final
-echo "\n========== ÉTAT FINAL ==========\n\n";
+echo "ÉTAT FINAL ";
 
 $ticket1->display();
-echo "\n";
+echo "";
 
 $ticket2->display();
-echo "\n";
+echo "";
 
 $ticket3->display();
