@@ -1,8 +1,10 @@
-
 <?php
 
-require_once __DIR__ . '/../src/Client.php';
-require_once __DIR__ . '/../src/Technician.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use App\Entities\User;
+use App\Entities\Client;
+use App\Entities\Technician;
 
 // Création des objets
 $client = new Client(1, "Juliano Petera", "juliano@example.com");

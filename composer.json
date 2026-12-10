@@ -1,0 +1,9 @@
+{
+    "name": "helpdesk/application",
+    "description": "Application Helpdesk en PHP",
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}

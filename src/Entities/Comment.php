@@ -1,8 +1,7 @@
-
 <?php
 
-require_once __DIR__ . '/User.php';
-require_once __DIR__ . '/Contract/NotifiableInterface.php';
+namespace App\Entities;
+use App\Interfaces\NotifiableInterface;
 
 class Comment implements NotifiableInterface
 {
@@ -16,7 +15,7 @@ class Comment implements NotifiableInterface
         User $author
     ) {
         if (trim($content) === "") {
-            throw new InvalidArgumentException(
+            throw new \InvalidArgumentException(
                 "Le commentaire ne peut pas être vide."
             );
         }
@@ -40,6 +39,7 @@ class Comment implements NotifiableInterface
     {
         return $this->author;
     }
+
     public function getNotificationMessage(): string
     {
         return "Nouveau commentaire de "
@@ -48,3 +48,4 @@ class Comment implements NotifiableInterface
             . $this->content;
     }
 }
+

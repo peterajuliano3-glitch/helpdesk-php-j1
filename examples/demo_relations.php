@@ -1,6 +1,11 @@
 <?php
 
-require_once __DIR__ . '/../src/Ticket.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use App\Entities\Client;
+use App\Entities\Technician;
+use App\Entities\Ticket;
+use App\Entities\Comment;
 
 // 1. Création du client
 $client = new Client(

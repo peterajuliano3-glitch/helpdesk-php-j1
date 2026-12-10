@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/Client.php';
-require_once __DIR__ . '/Technician.php';
-require_once __DIR__ . '/Comment.php';
-require_once __DIR__ . '/Contract/NotifiableInterface.php';
+namespace App\Entities;
+use App\Interfaces\NotifiableInterface;
+
+use App\Exceptions\TicketAlreadyClosedException;
 
 class Ticket implements NotifiableInterface
 {
@@ -60,6 +60,10 @@ class Ticket implements NotifiableInterface
 
     public function close(): void
     {
+        if ($this->status === "ferme") {
+            throw new TicketAlreadyClosedException("Le ticket est déjà fermé.");
+        }
+
         $this->changeStatus("ferme");
     }
     public function getId(): int
@@ -91,7 +95,7 @@ class Ticket implements NotifiableInterface
         $allowedPriorities = ["basse", "normale", "haute", "critique"];
 
         if (!in_array($priority, $allowedPriorities, true)) {
-            throw new InvalidArgumentException("Priorité invalide.");
+            throw new \InvalidArgumentException("Priorité invalide.");
         }
     }
 
@@ -100,7 +104,7 @@ class Ticket implements NotifiableInterface
         $allowedStatuses = ["ouvert", "en_cours", "ferme"];
 
         if (!in_array($status, $allowedStatuses, true)) {
-            throw new InvalidArgumentException("Statut invalide.");
+            throw new \InvalidArgumentException("Statut invalide.");
         }
     }
     public function changeStatus(string $newStatus): void
@@ -111,7 +115,7 @@ class Ticket implements NotifiableInterface
     private function validateTitle(string $title): void
     {
         if (trim($title) === "") {
-            throw new InvalidArgumentException("Le titre ne peut pas être vide.");
+            throw new \InvalidArgumentException("Le titre ne peut pas être vide.");
         }
     }
 
