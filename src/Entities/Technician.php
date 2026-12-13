@@ -25,4 +25,9 @@ class Technician extends User
     {
         return "Technicien";
     }
+
+    public function getDatabaseRole(): string
+    {
+        return "technician";
+    }
 }

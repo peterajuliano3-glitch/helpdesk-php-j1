@@ -35,4 +35,6 @@ abstract class User
     }
 
     abstract public function getRole(): string;
+
+    abstract public function getDatabaseRole(): string;
 }

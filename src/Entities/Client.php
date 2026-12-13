@@ -8,4 +8,9 @@ class Client extends User
     {
         return "Client";
     }
+
+    public function getDatabaseRole(): string
+    {
+        return "user";
+    }
 }

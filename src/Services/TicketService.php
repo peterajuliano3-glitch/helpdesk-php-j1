@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Entities\Client;
 use App\Entities\Ticket;
+use App\Entities\User;
 use App\Exceptions\TicketNotFoundException;
+use App\Exceptions\UnauthorizedAccessException;
 use App\Interfaces\NotifierInterface;
 use App\Repositories\TicketRepositoryInterface;
 
@@ -27,32 +29,36 @@ class TicketService
         string $description,
         Client $creator
     ): Ticket {
-        if (trim($description) === "") {
+        if (trim($description) === '') {
             throw new \InvalidArgumentException(
                 "La description ne peut pas être vide."
             );
         }
 
-        $nextId = 1;
-
-        foreach ($this->repository->findAll() as $ticket) {
-            $nextId = max($nextId, $ticket->getId() + 1);
-        }
-
         $ticket = new Ticket(
-            $nextId,
-            $title,
-            $description,
-            "normale",
-            "ouvert",
-            $creator
-        );
+    0,
+    $title,
+    $description,
+    'normale',
+    'ouvert',
+    $creator
+);
 
-        return $this->repository->save($ticket);
+$id = $this->repository->create($ticket);
+
+$ticket = new Ticket(
+    $id,
+    $title,
+    $description,
+    'normale',
+    'ouvert',
+    $creator
+);
+        return $ticket;
     }
 
-    // Récupérer un ticket par son ID
-    public function getTicket(int $id): Ticket
+    // Récupérer un ticket avec vérification des droits
+    public function getTicket(int $id, User $actor): Ticket
     {
         $ticket = $this->repository->findById($id);
 
@@ -62,34 +68,83 @@ class TicketService
             );
         }
 
+        $role = $actor->getDatabaseRole();
+
+        if (!in_array($role, ['user', 'technician', 'admin'], true)) {
+            throw new UnauthorizedAccessException(
+                "Rôle non autorisé."
+            );
+        }
+
+        if (
+            $role === 'user'
+            && $ticket->getCreator()->getId() !== $actor->getId()
+        ) {
+            throw new UnauthorizedAccessException(
+                "Vous ne pouvez pas consulter ce ticket."
+            );
+        }
+
         return $ticket;
     }
 
-    // Récupérer tous les tickets
-    public function getAllTickets(): array
+    // Récupérer les tickets selon le rôle
+    public function getAllTickets(User $actor): array
     {
-        return $this->repository->findAll();
+        $role = $actor->getDatabaseRole();
+
+        if ($role === 'user') {
+            return $this->repository->findByUserId($actor->getId());
+        }
+
+        if (in_array($role, ['technician', 'admin'], true)) {
+            return $this->repository->findAll();
+        }
+
+        throw new UnauthorizedAccessException(
+            "Accès à la liste des tickets interdit."
+        );
     }
 
-    // Fermer un ticket
-    public function closeTicket(int $id): Ticket
+    // Fermer un ticket : technicien ou administrateur
+    public function closeTicket(int $id, User $actor): Ticket
     {
-        $ticket = $this->getTicket($id);
+        $role = $actor->getDatabaseRole();
+
+        if (!in_array($role, ['technician', 'admin'], true)) {
+            throw new UnauthorizedAccessException(
+                "Vous n'avez pas le droit de fermer ce ticket."
+            );
+        }
+
+        $ticket = $this->getTicket($id, $actor);
 
         $ticket->close();
 
-        return $this->repository->save($ticket);
+        if (!$this->repository->update($ticket)) {
+            throw new \RuntimeException(
+                "Impossible de mettre à jour le ticket."
+            );
+        }
+
+        return $ticket;
     }
 
-    // Supprimer un ticket
-    public function deleteTicket(int $id): bool
+    // Supprimer un ticket : administrateur uniquement
+    public function deleteTicket(int $id, User $actor): bool
     {
-        $this->getTicket($id);
+        if ($actor->getDatabaseRole() !== 'admin') {
+            throw new UnauthorizedAccessException(
+                "Seul un administrateur peut supprimer un ticket."
+            );
+        }
+
+        $this->getTicket($id, $actor);
 
         return $this->repository->delete($id);
     }
 
-    // Envoyer une notification (fonctionnalité du TP2)
+    // Envoyer une notification
     public function notifyTicketCreation(
         Ticket $ticket,
         string $recipient

@@ -5,6 +5,13 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use App\Entities\User;
 use App\Entities\Client;
 use App\Entities\Technician;
+use App\Entities\Admin;
+
+$admin = new Admin(
+    3,
+    "Administrateur",
+    "admin@example.com"
+);
 
 // Création des objets
 $client = new Client(1, "Juliano Petera", "juliano@example.com");
@@ -17,9 +24,15 @@ $technician = new Technician(
 );
 
 // Vérification des rôles
-echo "=== Rôles ===\n";
+echo "=== Rôles affichés ===\n";
 echo $client->getRole() . "\n";
 echo $technician->getRole() . "\n";
+echo $admin->getRole() . "\n";
+
+echo "\n=== Rôles en base de données ===\n";
+echo $client->getDatabaseRole() . "\n";
+echo $technician->getDatabaseRole() . "\n";
+echo $admin->getDatabaseRole() . "\n";
 
 // Vérification des informations héritées
 echo "\n=== Informations du client ===\n";
@@ -36,6 +49,7 @@ echo $technician->getSpeciality() . "\n";
 echo "\n=== Héritage ===\n";
 var_dump($client instanceof User);
 var_dump($technician instanceof User);
+var_dump($admin instanceof User);
 
 echo "\n=== Test de la classe abstraite ===\n";
 

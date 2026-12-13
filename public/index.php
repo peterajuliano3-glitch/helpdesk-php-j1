@@ -1,87 +1,167 @@
+
 <?php
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use App\Entities\Client;
-use App\Repositories\InMemoryTicketRepository;
-use App\Services\TicketService;
 use App\Controllers\TicketController;
+use App\Exceptions\UnauthorizedAccessException;
+use App\Repositories\TicketRepository;
+use App\Services\SessionManager;
+use App\Services\TicketService;
 
-// Création du repository
-$repository = new InMemoryTicketRepository();
+$session = new SessionManager();
+$session->start();
 
-// Création du service
-$service = new TicketService($repository);
+$user = $session->getUser();
 
-// Création du contrôleur
-$controller = new TicketController($service);
-
-// Création du demandeur
-$client = new Client(
-    1,
-    "Juliano Petera",
-    "juliano@example.com"
-);
-
-echo "=== APPLICATION HELPDESK ===\n";
-// Création des deux tickets
-$firstTicket = $controller->store(
-    "Écran noir au démarrage",
-    "L'ordinateur affiche un écran noir au démarrage.",
-    $client
-);
-
-$secondTicket = $controller->store(
-    "Problème de messagerie",
-    "Impossible d'envoyer et de recevoir des e-mails.",
-    $client
-);
-
-echo "\n=== TICKETS CRÉÉS ===\n";
-echo "Ticket #{$firstTicket->getId()} : {$firstTicket->getTitle()}\n";
-echo "Ticket #{$secondTicket->getId()} : {$secondTicket->getTitle()}\n";
-// Affichage de tous les tickets
-echo "\n=== LISTE DES TICKETS ===\n";
-
-$tickets = $controller->index();
-
-foreach ($tickets as $ticket) {
-    echo "Ticket #{$ticket->getId()} : {$ticket->getTitle()}";
-    echo " | Statut : {$ticket->getStatus()}\n";
+if ($user === null) {
+    header('Location: /login.php');
+    exit;
 }
-// Consultation du premier ticket
-echo "\n=== DÉTAIL DU PREMIER TICKET ===\n";
 
-$ticket = $controller->show($firstTicket->getId());
-
-echo "Identifiant : {$ticket->getId()}\n";
-echo "Titre : {$ticket->getTitle()}\n";
-echo "Description : {$ticket->getDescription()}\n";
-echo "Statut : {$ticket->getStatus()}\n";
-
-// Fermeture du premier ticket
-echo "\n=== FERMETURE DU PREMIER TICKET ===\n";
-
-$closedTicket = $controller->close($firstTicket->getId());
-
-echo "Ticket #{$closedTicket->getId()} : {$closedTicket->getTitle()}\n";
-echo "Nouveau statut : {$closedTicket->getStatus()}\n";
-// Affichage de la liste après fermeture
-echo "\n=== LISTE APRÈS FERMETURE ===\n";
-
-$tickets = $controller->index();
-
-foreach ($tickets as $ticket) {
-    echo "Ticket #{$ticket->getId()} : {$ticket->getTitle()}";
-    echo " | Statut : {$ticket->getStatus()}\n";
+function e(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
-// Tentative de fermeture une deuxième fois
-echo "\n=== DEUXIÈME TENTATIVE DE FERMETURE ===\n";
 
+// Initialisation du contrôleur et de ses dépendances
+$repository = new TicketRepository();
+$ticketService = new TicketService($repository);
+$ticketController = new TicketController($ticketService, $session);
+
+// Récupération des tickets selon le rôle
 try {
-    $controller->close($firstTicket->getId());
-
-    echo "Erreur : le ticket aurait dû être refusé.\n";
-} catch (\App\Exceptions\TicketAlreadyClosedException $e) {
-    echo "Fermeture refusée : {$e->getMessage()}\n";
+    $tickets = $ticketController->index();
+} catch (UnauthorizedAccessException $exception) {
+    http_response_code(403);
+    exit('Accès refusé.');
+} catch (Throwable $exception) {
+    http_response_code(500);
+    exit('Une erreur est survenue lors du chargement des tickets.');
 }
+
+?>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helpdesk - Accueil</title>
+</head>
+<body>
+
+    <h1>Bienvenue sur Helpdesk</h1>
+
+    <h2>Utilisateur connecté</h2>
+
+    <p>
+        Nom :
+        <?= e($user['firstname'] . ' ' . $user['lastname']) ?>
+    </p>
+
+    <p>
+        Adresse e-mail :
+        <?= e($user['email']) ?>
+    </p>
+
+    <p>
+        Rôle :
+        <?= e($user['role']) ?>
+    </p>
+    <?php if ($user['role'] === 'user'): ?>
+
+    <hr>
+
+    <h2>Créer un nouveau ticket</h2>
+
+    <form method="POST" action="/ticket-action.php">
+
+        <input type="hidden" name="csrf_token"
+               value="<?= e($_SESSION['csrf_token']) ?>">
+
+        <input type="hidden" name="action" value="create">
+
+        <p>
+            <label for="title">Titre :</label><br>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                maxlength="180"
+                required
+            >
+        </p>
+
+        <p>
+            <label for="description">Description :</label><br>
+            <textarea
+                id="description"
+                name="description"
+                rows="5"
+                required
+            ></textarea>
+        </p>
+
+        <button type="submit">Créer le ticket</button>
+
+    </form>
+
+<?php endif; ?>
+    <hr>
+
+    <h2>Liste des tickets</h2>
+
+    <?php if (empty($tickets)): ?>
+
+        <p>Aucun ticket disponible.</p>
+
+    <?php else: ?>
+
+        <?php foreach ($tickets as $ticket): ?>
+
+            <article>
+                <h3>
+                    Ticket #<?= $ticket->getId() ?> -
+                    <?= e($ticket->getTitle()) ?>
+                </h3>
+
+                <p>
+                    Description :
+                    <?= nl2br(e($ticket->getDescription())) ?>
+                </p>
+
+                <p>
+                    Priorité :
+                    <?= e($ticket->getPriority()) ?>
+                </p>
+
+                <p>
+                    Statut :
+                    <?= e($ticket->getStatus()) ?>
+                </p>
+
+                <p>
+                    Créateur :
+                    <?= e($ticket->getCreator()->getName()) ?>
+                </p>
+            </article>
+
+            <hr>
+
+        <?php endforeach; ?>
+
+    <?php endif; ?>
+
+    <form method="POST" action="/logout.php">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= e($_SESSION['csrf_token']) ?>"
+        >
+
+        <button type="submit">Se déconnecter</button>
+    </form>
+
+</body>
+</html>
