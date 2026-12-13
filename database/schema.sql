@@ -19,7 +19,7 @@ CREATE TABLE tickets (
     title VARCHAR(180) NOT NULL,
     description TEXT NOT NULL,
     priority ENUM('low', 'normal', 'high', 'urgent') NOT NULL DEFAULT 'normal',
-    status ENUM('open', 'in_progress', 'waiting', 'closed') NOT NULL DEFAULT 'open',
+    status ENUM('open', 'in_progress', 'closed') NOT NULL DEFAULT 'open',
     user_id INT UNSIGNED NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
